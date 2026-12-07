@@ -54,9 +54,13 @@ Konuşmacıdan bağımsız (Speaker-Independent / GroupKFold) testlerde elde edi
    Surprised       0.60      0.50      0.54       192
 
 <img width="3000" height="2100" alt="image" src="https://github.com/user-attachments/assets/18178955-82e1-4340-9c64-2720e4f3c906" />
+
 <img width="3000" height="2400" alt="image" src="https://github.com/user-attachments/assets/cec915b7-0803-4d44-9622-eb92ae6af7cb" />
+
 <img width="4800" height="1500" alt="image" src="https://github.com/user-attachments/assets/a2f082a3-797b-4da1-90eb-a272a4625765" />
+
 <img width="3600" height="1500" alt="image" src="https://github.com/user-attachments/assets/d3e4e62a-0a07-4952-bcd7-0fadf9bdb0e5" />
+
 <img width="3000" height="2100" alt="image" src="https://github.com/user-attachments/assets/8482dc29-62cd-44ff-a81f-1d27fd7dda6a" />
 
 
