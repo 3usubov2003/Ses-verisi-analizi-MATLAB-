@@ -1,62 +1,58 @@
-# Ses-verisi-analizi-MATLAB-
-<img width="3600" height="1500" alt="image" src="https://github.com/user-attachments/assets/288b9ac1-85d4-4395-9dbf-97d9e3dabab5" />
+# RAVDESS Ses Verisi Analizi ve Konuşmacıdan Bağımsız Duygu Sınıflandırma (SER)
 
-# RAVDESS Ses Verisi Analizi ve Duygu Sınıflandırma (SER)
-
-Bu proje, **RAVDESS** (Ryerson Audio-Visual Database of Emotional Speech and Song) konuşma veri seti üzerinde akustik ve spektral öznitelik çıkarımı, paramagrafik hipotez testleri, Temel Bileşenler Analizi (PCA) ve yüksek başarımlı Makine Öğrenmesi (ML) modelleri ile Duygu Tanıma (Speech Emotion Recognition) süreçlerini kapsamaktadır.
+Bu proje, **RAVDESS** (Ryerson Audio-Visual Database of Emotional Speech and Song) konuşma veri seti üzerinde akustik ve spektral öznitelik çıkarımı, parametrik olmayan hipotez testleri, Bonferroni düzeltmeli post-hoc analizi, Temel Bileşenler Analizi (PCA) ve **konuşmacıdan bağımsız (Speaker-Independent)** Makine Öğrenmesi (ML) modelleri ile Duygu Tanıma (Speech Emotion Recognition) süreçlerini kapsamaktadır.
 
 ---
 
-## 🏗️ Proje Mimarısı ve Yöntem
+## 🏗️ Proje Mimarisi ve Yöntem
 
-Proje 3 temel aşamadan oluşmaktadır:
+Proje 4 temel aşamadan oluşmaktadır:
 
 1. **Gelişmiş Öznitelik Çıkarımı (`analiz_gelismis.py`):**
-   - **Sinyal Ön İşleme:** Sessiz kısımların kırpılması (`librosa.effects.trim`, top_db=20) ve 16 kHz alt-örnekleme (downsampling).
+   - **Sinyal Ön İşleme:** Sessiz kısımların kırpılması (`librosa.effects.trim`, `top_db=20`) ve 16 kHz alt-örnekleme (downsampling).
    - **Zaman/Frekans Öznitelikleri:** Root Mean Square (RMS) enerjisi, Zero-Crossing Rate (ZCR), Spectral Centroid, Spectral Bandwidth, Spectral Rolloff, Chroma STFT.
-   - **MFCC, Delta & Delta-Delta:** 13 MFCC bileşeninin momentleri (Mean, Std, Min, Max) ile birlikte sesin zaman içindeki hız (Delta) ve ivme (Delta-Delta) değişimlerini temsil eden toplam **114 öznitelik** çıkarılmıştır.
+   - **MFCC, Delta & Delta-Delta:** 13 MFCC bileşeninin istatistiksel momentleri (Mean, Std, Min, Max) ile birlikte sesin zaman içindeki hız (Delta) ve ivme (Delta-Delta) değişimlerini temsil eden toplam **114 öznitelik** çıkarılmıştır.
 
-     <img width="3000" height="2100" alt="image" src="https://github.com/user-attachments/assets/85808187-bec1-4673-8d87-0fed20a1c272" />
-<img width="4800" height="1500" alt="image" src="https://github.com/user-attachments/assets/2697170a-a650-4958-a9fe-8ef172274cd8" />
-
-
-2. **İstatistiksel Hipotez Testleri (`hipotez_testleri.py`):**
-   - **Cinsiyet Farkı (Spectral Centroid):** Kadın ve erkek seslerinin spektral ağırlık merkezleri arasındaki fark Mann-Whitney U testi ile sınanmıştır ($U = 329290.0, p = 2.70 \times 10^{-29}$).
+2. **İstatistiksel Hipotez ve Post-Hoc Analizleri (`hipotez_testleri.py` & `posthoc_analiz.py`):**
+   - **Cinsiyet Farkı (Spectral Centroid):** Kadın ve erkek konuşmacıların spektral ağırlık merkezleri Mann-Whitney U testi ile sınanmış ve anlamlı bir fark bulunmuştur ($U = 329290.0, p = 2.70 \times 10^{-29}$).
    - **Duygu Durumları Farkı (RMS Enerjisi):** Duygular arasındaki ses enerjisi değişimi Kruskal-Wallis H testi ile doğrulanmıştır ($H = 595.74, p = 2.01 \times 10^{-124}$).
-  
-     
+   - **Dunn's Post-Hoc Testi (Bonferroni Düzeltmeli):** 28 duygu çifti ikili olarak karşılaştırılmış, 24 çift arasında $p_{adj} < 0.05$ düzeyinde anlamlı fark bulunmuştur. `Calm - Neutral` ($p_{adj} = 1.0$) ve `Fearful - Happy` ($p_{adj} = 1.0$) çiftleri arasında genlik profili açısından fark olmadığı matematiksel olarak kanıtlanmıştır.
 
-3. **Boyut İndirgeme ve Makine Öğrenmesi (`ml_advanced_model.py`):**
-   - **PCA:** 114 öznitelik üzerindeki varyans yapısı incelenmiştir.
-   - **Model Karşılaştırması:** Zenginleştirilmiş öznitelik matrisi üzerinde Random Forest, Extra Trees, Gradient Boosting ve Support Vector Machine (SVM) modelleri eğitilmiştir.
+3. **Boyut İndirgeme (`ml_pca_analiz.py`):**
+   - PCA uygulanarak ilk 2 temel bileşenin (PC1 & PC2) toplam varyansın **%61.26**'sını tek başına açıkladığı gösterilmiştir.
+
+4. **Konuşmacıdan Bağımsız Doğrulama (`ml_advanced_model.py`):**
+   - Data Leakage (Veri Sızıntısı) riskini önlemek amacıyla **GroupKFold (5-Fold Cross Validation)** yöntemi kullanılarak konuşmacı-bağımsız (Leave-Actors-Out) değerlendirme yapılmıştır.
 
 ---
 
 ## 📊 Makine Öğrenmesi Performansı
 
-Eğitilen modeller arasında en yüksek başarım **RBF çekirdekli SVM (Support Vector Machine)** modeli ile elde edilmiştir:
+Konuşmacıdan bağımsız (Speaker-Independent / GroupKFold) testlerde elde edilen ortalama doğruluk değerleri aşağıdadır:
 
-| Model | Test Doğruluğu (Accuracy) |
-| :--- | :--- |
-| **SVM (RBF Kernel)** | **%78.21** |
-| **Random Forest (300 Trees)** | **%73.21** |
-| **Extra Trees Classifier** | **%70.36** |
-| **Gradient Boosting** | **%69.29** |
+| Model | Ortalama Accuracy (GroupKFold) | Standart Sapma |
+| :--- | :---: | :---: |
+| **SVM (RBF Kernel)** | **%53.24** | **± %4.45** |
+| **Gradient Boosting** | **%49.79** | **± %3.37** |
+| **Extra Trees Classifier** | **%49.74** | **± %3.47** |
+| **Random Forest (300 Trees)** | **%48.54** | **± %3.84** |
 
-### En İyi Model Sınıflandırma Raporu (SVM - %78.21 Accuracy)
+> **Not:** 8 sınıflı bir duygu tanırma probleminde şans eseri doğru tahmin oranı **%12.5**'tir. En iyi modelimiz (SVM), modelin daha önce hiç karşılaşmadığı yabancı bir konuşmacının sesinden **%53.24** doğruluk (rastgele tahminin 4.25 katı) yakalamıştır. Rastgele train/test ayrımında ise aynı model %78.21 başarıma ulaşmaktadır.
+
+### Konuşmacıdan Bağımsız Sınıflandırma Raporu (SVM - %53.24 Accuracy)
 
 ```text
               precision    recall  f1-score   support
 
-       Angry       0.89      0.89      0.89        37
-        Calm       0.73      0.89      0.80        37
-     Disgust       0.78      0.92      0.84        38
-     Fearful       0.79      0.61      0.69        38
-       Happy       0.79      0.70      0.74        37
-     Neutral       0.72      0.72      0.72        18
-         Sad       0.79      0.59      0.68        37
-   Surprised       0.76      0.89      0.82        38
+       Angry       0.65      0.69      0.67       184
+        Calm       0.66      0.64      0.65       184
+     Disgust       0.58      0.67      0.62       192
+     Fearful       0.44      0.54      0.48       188
+       Happy       0.44      0.41      0.42       184
+     Neutral       0.51      0.35      0.41        92
+         Sad       0.40      0.40      0.40       184
+   Surprised       0.60      0.50      0.54       192
 
-    accuracy                           0.78       280
-   macro avg       0.78      0.78      0.77       280
-weighted avg       0.78      0.78      0.78       280
+    accuracy                           0.54      1400
+   macro avg       0.53      0.52      0.52      1400
+weighted avg       0.54      0.54      0.53      1400
