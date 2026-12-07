@@ -16,9 +16,15 @@ Proje 3 temel aşamadan oluşmaktadır:
    - **Zaman/Frekans Öznitelikleri:** Root Mean Square (RMS) enerjisi, Zero-Crossing Rate (ZCR), Spectral Centroid, Spectral Bandwidth, Spectral Rolloff, Chroma STFT.
    - **MFCC, Delta & Delta-Delta:** 13 MFCC bileşeninin momentleri (Mean, Std, Min, Max) ile birlikte sesin zaman içindeki hız (Delta) ve ivme (Delta-Delta) değişimlerini temsil eden toplam **114 öznitelik** çıkarılmıştır.
 
+     <img width="3000" height="2100" alt="image" src="https://github.com/user-attachments/assets/85808187-bec1-4673-8d87-0fed20a1c272" />
+<img width="4800" height="1500" alt="image" src="https://github.com/user-attachments/assets/2697170a-a650-4958-a9fe-8ef172274cd8" />
+
+
 2. **İstatistiksel Hipotez Testleri (`hipotez_testleri.py`):**
    - **Cinsiyet Farkı (Spectral Centroid):** Kadın ve erkek seslerinin spektral ağırlık merkezleri arasındaki fark Mann-Whitney U testi ile sınanmıştır ($U = 329290.0, p = 2.70 \times 10^{-29}$).
    - **Duygu Durumları Farkı (RMS Enerjisi):** Duygular arasındaki ses enerjisi değişimi Kruskal-Wallis H testi ile doğrulanmıştır ($H = 595.74, p = 2.01 \times 10^{-124}$).
+  
+     
 
 3. **Boyut İndirgeme ve Makine Öğrenmesi (`ml_advanced_model.py`):**
    - **PCA:** 114 öznitelik üzerindeki varyans yapısı incelenmiştir.
